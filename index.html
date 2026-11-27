@@ -83,9 +83,21 @@
             font-weight: bold;
             }
 
-    .error {
-            color: #ff3030;
-            }
+    .error { color: #ff3030; }
+    .alarm-panel { width:90%; max-width:600px; margin:24px auto 0; padding:14px; border:1px solid #555; border-radius:10px; text-align:left; color:#ddd; font-size:15px; }
+    .alarm-heading { color:#FFD700; font-weight:bold; text-align:center; margin-bottom:10px; letter-spacing:1px; }
+    .alarm-option { display:block; text-align:center; margin-bottom:12px; }
+    .alarm-controls { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .alarm-controls label { display:flex; flex-direction:column; gap:5px; }
+    .alarm-controls input, .alarm-controls select { width:100%; min-width:0; padding:8px; border-radius:5px; border:1px solid #777; background:#222; color:white; font-size:15px; }
+    .alarm-status { margin-top:10px; text-align:center; color:#aaa; }
+    .alarm-confirm { margin-top:14px; text-align:center; }
+    .alarm-buttons { display:flex; justify-content:center; gap:18px; margin-top:10px; }
+    .alarm-buttons button { min-width:90px; padding:10px 20px; border:0; border-radius:6px; font-size:16px; font-weight:bold; }
+    #alarmYes { background:#218838; color:white; }
+    #alarmNo { background:#555; color:white; }
+    .alarm-warning { margin-top:12px; padding:12px; border:2px solid #ff3030; border-radius:8px; color:#ff5555; font-weight:bold; text-align:center; background:#250000; }
+    @media (max-width:420px) { .alarm-controls { grid-template-columns:1fr; } }
     </style>
 </head>
 
@@ -124,8 +136,27 @@
 
     </div>
 
+    <div class="alarm-panel" id="alarmPanel">
+        <div class="alarm-heading">LIMIT-ALARM</div>
+        <div class="alarm-controls">
+            <label>Währung<select id="alarmCurrency"><option value="EUR">EUR</option><option value="USD">USD</option></select></label>
+            <label>Richtung<select id="alarmDirection"><option value="above">Steigt zum oberen Limit</option><option value="below">Fällt zum unteren Limit</option></select></label>
+            <label>Limit<input type="number" id="alarmLimit" min="0" step="any" placeholder="Limit eingeben"></label>
+        </div>
+        <div class="alarm-confirm">
+            Möchten Sie diesen Limit-Alarm aktivieren?
+            <div class="alarm-buttons">
+                <button type="button" id="alarmYes">Ja</button>
+                <button type="button" id="alarmNo">Nein</button>
+            </div>
+        </div>
+        <div id="alarmStatus" class="alarm-status">Bitte Ja oder Nein wählen.</div>
+    </div>
+    <div id="alarmWarning" class="alarm-warning" role="alert" hidden></div>
+
 </div>
 
+<script src="Bitcoin-Limitalarm.js"></script>
 <script>
 
 const AKTUALISIERUNG = 2 * 60 * 1000;
@@ -145,13 +176,25 @@ async function displayWachHalten() {
 
     try {
 
-        if ("wakeLock" in navigator) {
-
-            wakeLock = await navigator.wakeLock.request("screen");
-
-            console.log("Display-Wachhalten aktiviert.");
-
+        if (!("wakeLock" in navigator)) {
+            console.log("Wake Lock wird von diesem Browser nicht unterstützt.");
+            return;
         }
+
+        // Keine zweite Anforderung starten, wenn bereits eine Sperre besteht.
+        if (wakeLock && !wakeLock.released) {
+            return;
+        }
+
+        wakeLock = await navigator.wakeLock.request("screen");
+
+        console.log("Display-Wachhalten aktiviert.");
+
+        // Referenz entfernen, wenn iOS die Sperre selbst freigibt.
+        wakeLock.addEventListener("release", function() {
+            wakeLock = null;
+            console.log("Display-Wachhalten freigegeben.");
+        });
 
     } catch (fehler) {
 
@@ -166,9 +209,23 @@ async function displayWachHalten() {
 
 
 /* =========================================
-   Wake Lock erneut aktivieren,
-   wenn die Seite wieder sichtbar wird
+   Wake Lock beim Verlassen freigeben
+   und bei Rückkehr erneut aktivieren
 ========================================= */
+
+async function displayWachLockFreigeben() {
+
+    if (wakeLock) {
+        try {
+            await wakeLock.release();
+        } catch (fehler) {
+            console.log("Wake Lock konnte nicht freigegeben werden:", fehler);
+        }
+
+        wakeLock = null;
+    }
+
+}
 
 document.addEventListener("visibilitychange", function() {
 
@@ -176,10 +233,98 @@ document.addEventListener("visibilitychange", function() {
 
         displayWachHalten();
 
+    } else {
+
+        displayWachLockFreigeben();
+
     }
 
 });
 
+// Zusätzliche Freigabe beim Verlassen bzw. Schließen der Seite.
+window.addEventListener("pagehide", function() {
+    displayWachLockFreigeben();
+});
+
+
+/* =========================================
+   Limit-Alarm
+========================================= */
+let limitAlarm = null;
+let alarmAudioContext = null;
+const alarmPanel = document.getElementById("alarmPanel");
+const alarmCurrency = document.getElementById("alarmCurrency");
+const alarmDirection = document.getElementById("alarmDirection");
+const alarmLimit = document.getElementById("alarmLimit");
+const alarmStatus = document.getElementById("alarmStatus");
+const alarmWarning = document.getElementById("alarmWarning");
+
+function alarmTonAbspielen() {
+    try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!alarmAudioContext) alarmAudioContext = new AC();
+        if (alarmAudioContext.state === "suspended") alarmAudioContext.resume();
+
+        const osc = alarmAudioContext.createOscillator();
+        const gain = alarmAudioContext.createGain();
+        osc.type = "sine";
+        osc.frequency.value = 880;
+        gain.gain.setValueAtTime(0.18, alarmAudioContext.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, alarmAudioContext.currentTime + 0.7);
+        osc.connect(gain);
+        gain.connect(alarmAudioContext.destination);
+        osc.start();
+        osc.stop(alarmAudioContext.currentTime + 0.7);
+    } catch (e) {
+        console.log("Alarmton nicht verfügbar:", e);
+    }
+}
+
+function alarmAusloesen(event) {
+    const richtung = event.direction === "above"
+        ? "steigt in Richtung des oberen Limits"
+        : "fällt in Richtung des unteren Limits";
+
+    alarmWarning.textContent =
+        "LIMITWARNUNG: Bitcoin " + richtung + " – " +
+        event.currency + " " +
+        event.currentPrice.toLocaleString("de-DE", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+
+    alarmWarning.hidden = false;
+    alarmTonAbspielen();
+}
+
+document.getElementById("alarmYes").addEventListener("click", function() {
+    const limit = Number(alarmLimit.value);
+
+    if (!Number.isFinite(limit) || limit <= 0) {
+        alarmStatus.textContent = "Bitte zuerst ein gültiges Limit eingeben.";
+        return;
+    }
+
+    limitAlarm = BitcoinLimitAlarm.create({
+        currency: alarmCurrency.value,
+        direction: alarmDirection.value,
+        limit: limit
+    }, alarmAusloesen);
+
+    alarmStatus.textContent = "Limit-Alarm aktiviert.";
+    alarmPanel.hidden = true;
+});
+
+document.getElementById("alarmNo").addEventListener("click", function() {
+    limitAlarm = null;
+    alarmStatus.textContent = "Limit-Alarm bleibt ausgeschaltet.";
+    alarmPanel.hidden = true;
+});
+
+/* =========================================
+   Bitcoin-Kurs laden
+========================================= */
 
 /* =========================================
    Bitcoin-Kurs laden
@@ -218,6 +363,10 @@ async function bitcoinKursLaden() {
 
 
         letzteAktualisierung = new Date();
+
+        if (limitAlarm && alarmEnabled.checked) {
+            limitAlarm.check(alarmCurrency.value === "EUR" ? eur : usd);
+        }
 
         naechsteAktualisierung =
             Date.now() + AKTUALISIERUNG;
