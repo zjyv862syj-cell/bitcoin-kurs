@@ -1,212 +1,196 @@
-
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="theme-color" content="#000000">
-<title>Bitcoin Kurs</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <meta name="theme-color" content="#000000">
 
-<style>
-* { box-sizing: border-box; }
+    <title>Bitcoin Kurs</title>
 
-body {
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+    body {
     margin: 0;
     min-height: 100vh;
     min-height: 100dvh;
-    background: #000;
+    background: #000000;
     color: white;
     font-family: Arial, Helvetica, sans-serif;
+
     display: flex;
     justify-content: center;
     align-items: center;
 }
-
-.bitcoin-display {
-    width: 90%;
-    max-width: 600px;
-    text-align: center;
-    transform: translateY(10px);
-}
-
-.title {
-    color: #FFD700;
-    font-size: 42px;
-    font-weight: bold;
-    margin-bottom: 20px;
-    letter-spacing: 2px;
-}
-
-.currency {
-    font-size: 22px;
-    font-weight: bold;
-    margin-bottom: 8px;
-}
-
-.usd-label, .usd-price { color: #FFA500; }
-.eur-label, .eur-price { color: #3085ff; }
-
-.price {
-    font-size: 52px;
-    font-weight: bold;
-    margin-bottom: 20px;
-}
-
-.info {
-    color: #aaa;
-    font-size: 18px;
-    line-height: 1.7;
-    margin-top: 10px;
-}
-
-.countdown {
-    color: #FFD700;
-    font-size: 20px;
-    font-weight: bold;
-}
-
-.error { color: #ff3030; }
-
-.alarm-panel {
-    width: 90%;
-    max-width: 600px;
-    margin: 24px auto 0;
-    padding: 14px;
-    border: 1px solid #555;
-    border-radius: 10px;
-    text-align: left;
-    color: #ddd;
-    font-size: 15px;
-}
-
-.alarm-heading {
-    color: #FFD700;
-    font-weight: bold;
-    text-align: center;
-    margin-bottom: 10px;
-    letter-spacing: 1px;
-}
-
-.alarm-controls {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-}
-
-.alarm-controls label {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-}
-
-.alarm-controls input,
-.alarm-controls select {
-    width: 100%;
-    min-width: 0;
-    padding: 8px;
-    border-radius: 5px;
-    border: 1px solid #777;
-    background: #222;
-    color: white;
-    font-size: 15px;
-}
-
-.alarm-confirm {
-    margin-top: 14px;
-    text-align: center;
-}
-
-.alarm-buttons {
-    display: flex;
-    justify-content: center;
-    gap: 18px;
-    margin-top: 10px;
-}
-
-.alarm-buttons button {
-    min-width: 90px;
-    padding: 10px 20px;
-    border: 0;
-    border-radius: 6px;
-    font-size: 16px;
-    font-weight: bold;
-}
-
-#alarmYes { background: #218838; color: white; }
-#alarmNo { background: #555; color: white; }
-
-.alarm-status {
-    margin-top: 10px;
-    text-align: center;
-    color: #aaa;
-}
-
-.alarm-warning {
-    margin-top: 12px;
-    padding: 12px;
-    border: 2px solid #ff3030;
-    border-radius: 8px;
-    color: #ff5555;
-    font-weight: bold;
-    text-align: center;
-    background: #250000;
-}
-
-.alarm-warning[hidden] { display: none; }
-
-@media (max-width: 420px) {
-    .alarm-controls { grid-template-columns: 1fr; }
-    .price { font-size: clamp(32px, 8vw, 52px); }
-    .title { font-size: clamp(30px, 8vw, 42px); }
-}
-
-@media (orientation: landscape) and (max-height: 600px) {
-    body { align-items: flex-start; }
-
+        
     .bitcoin-display {
-        max-width: 900px;
-        width: 96%;
-        margin: 8px auto;
-        transform: none;
+        width: 90%;
+        max-width: 600px;
+        text-align: center;
+        transform: translateY(10px);
+        }
+
+    .title {
+            color: #FFD700;
+            font-size: 42px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            letter-spacing: 2px;
+            }
+                
+    .currency {
+            font-size: 22px;
+            font-weight: bold;
+            margin-bottom: 8px;
+            }
+
+    .usd-label {
+            color: #FFA500;
+            }
+
+    .eur-label {
+            color: #3085ff;
+            }
+
+    .price {
+            font-size: 52px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            }
+
+    .usd-price {
+            color: #FFA500;
+            }
+
+    .eur-price {
+            color: #3085ff;
+            }
+
+    .info {
+            color: #aaaaaa;
+            font-size: 18px;
+            line-height: 1.7;
+            margin-top: 10px;
+            }
+
+    .countdown {
+            color: #FFD700;
+            font-size: 20px;
+            font-weight: bold;
+            }
+
+    .error { color: #ff3030; }
+    .alarm-panel { width:90%; max-width:600px; margin:24px auto 0; padding:14px; border:1px solid #555; border-radius:10px; text-align:left; color:#ddd; font-size:15px; }
+    .alarm-heading { color:#FFD700; font-weight:bold; text-align:center; margin-bottom:10px; letter-spacing:1px; }
+    .alarm-option { display:block; text-align:center; margin-bottom:12px; }
+    .alarm-controls { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .alarm-controls label { display:flex; flex-direction:column; gap:5px; }
+    .alarm-controls input, .alarm-controls select { width:100%; min-width:0; padding:8px; border-radius:5px; border:1px solid #777; background:#222; color:white; font-size:15px; }
+    .alarm-status { margin-top:10px; text-align:center; color:#aaa; }
+    .alarm-confirm { margin-top:14px; text-align:center; }
+    .alarm-buttons { display:flex; justify-content:center; gap:18px; margin-top:10px; }
+    .alarm-buttons button { min-width:90px; padding:10px 20px; border:0; border-radius:6px; font-size:16px; font-weight:bold; }
+    #alarmYes { background:#218838; color:white; }
+    #alarmNo { background:#555; color:white; }
+    .usd-area {
+        position: relative;
+        width: 100%;
     }
 
-    .title { font-size: 30px; margin-bottom: 8px; }
-    .currency { font-size: 17px; margin-bottom: 3px; }
-    .price { font-size: clamp(30px, 6vw, 42px); margin-bottom: 8px; }
-    .info { font-size: 14px; line-height: 1.35; margin-top: 4px; }
-    .countdown { font-size: 16px; }
-    .alarm-panel { margin: 10px auto 0; padding: 10px; }
-}
-</style>
+    .alarm-warning {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        min-height: 100%;
+        margin: 0;
+        padding: 10px 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 2px solid #ff3030;
+        border-radius: 8px;
+        color: #ff6666;
+        font-size: 16px;
+        line-height: 1.35;
+        font-weight: bold;
+        text-align: center;
+        background: rgba(37, 0, 0, 0.97);
+        box-shadow: 0 3px 16px rgba(0,0,0,0.55);
+        z-index: 10;
+    }
+    @media (max-width:420px) {
+        .alarm-controls { grid-template-columns:1fr; }
+        .price { font-size: clamp(32px, 8vw, 52px); }
+        .title { font-size: clamp(30px, 8vw, 42px); }
+    }
+
+    @media (orientation: landscape) and (max-height: 600px) {
+        body { align-items: flex-start; }
+        .bitcoin-display {
+            max-width: 900px;
+            width: 96%;
+            margin: 8px auto;
+            transform: none;
+        }
+        .title { font-size: 30px; margin-bottom: 8px; }
+        .currency { font-size: 17px; margin-bottom: 3px; }
+        .price { font-size: clamp(30px, 6vw, 42px); margin-bottom: 8px; }
+        .info { font-size: 14px; line-height: 1.35; margin-top: 4px; }
+        .countdown { font-size: 16px; }
+        .alarm-panel { margin: 10px auto 0; padding: 10px; }
+    }
+
+    .alarm-warning[hidden] { display: none; }
+    </style>
 </head>
 
 <body>
 
 <div class="bitcoin-display">
+    <div class="title">
+        ₿ BITCOIN
+    </div>
 
-    <div class="title">₿ BITCOIN</div>
+    <div class="usd-area">
+        <div class="currency usd-label">
+            US - DOLLAR
+        </div>
 
-    <div class="currency usd-label">US - DOLLAR</div>
-    <div class="price usd-price" id="usd">Wird geladen...</div>
+        <div class="price usd-price" id="usd">
+            Wird geladen...
+        </div>
 
-    <div class="currency eur-label">EURO</div>
-    <div class="price eur-price" id="eur">Wird geladen...</div>
+        <div id="alarmWarning" class="alarm-warning" role="alert" hidden></div>
+    </div>
+
+    <div class="currency eur-label">
+        EURO
+    </div>
+
+    <div class="price eur-price" id="eur">
+        Wird geladen...
+    </div>
 
     <div class="info">
-        <div id="status">Bitcoin-Kurs wird abgerufen...</div>
+
+        <div id="status">
+            Bitcoin-Kurs wird abgerufen...
+        </div>
+
         <div class="countdown" id="countdown">
             Nächste Aktualisierung: 02:00
         </div>
+
     </div>
 
     <div class="alarm-panel" id="alarmPanel">
-
         <div class="alarm-heading">LIMIT-ALARM</div>
 
         <div class="alarm-controls">
-
             <label>Währung
                 <select id="alarmCurrency">
                     <option value="EUR">EUR</option>
@@ -215,38 +199,92 @@ body {
             </label>
 
             <label>Limit
-                <input type="number" id="alarmLimit"
-                       min="0" step="any"
+                <input type="number" id="alarmLimit" min="0" step="any"
                        placeholder="Gewünschten Kurs eingeben">
             </label>
-
         </div>
 
         <div class="alarm-confirm">
             Möchten Sie diesen Limit-Alarm aktivieren?
-
             <div class="alarm-buttons">
                 <button type="button" id="alarmYes">Ja</button>
                 <button type="button" id="alarmNo">Nein</button>
             </div>
         </div>
-
-        <div id="alarmStatus" class="alarm-status">
-            Bitte Ja oder Nein wählen.
-        </div>
-
+        <div id="alarmStatus" class="alarm-status">Bitte Ja oder Nein wählen.</div>
     </div>
-
-    <div id="alarmWarning" class="alarm-warning" role="alert" hidden></div>
 
 </div>
 
 <script>
-"use strict";
+/*
+ * Bitcoin-Limitalarm – Alarmkern
+ * Meldet sich, sobald sich der Kurs auf höchstens 5 % Abstand
+ * an das eingegebene Limit annähert – unabhängig von der Richtung.
+ * Nach der Warnung wird erst erneut scharf geschaltet, wenn der
+ * Kurs den 5-%-Bereich wieder verlassen hat.
+ */
+window.BitcoinLimitAlarm = (() => {
+    function create(settings, onAlarm) {
+        const currency = String(settings.currency || "").toUpperCase();
+        const limit = Number(settings.limit);
 
-/* =========================================
-   Einstellungen
-========================================= */
+        if (!["EUR", "USD"].includes(currency)) {
+            throw new Error("Währung muss EUR oder USD sein.");
+        }
+        if (!Number.isFinite(limit) || limit <= 0) {
+            throw new Error("Bitte einen gültigen Limitwert größer 0 eingeben.");
+        }
+        if (typeof onAlarm !== "function") {
+            throw new Error("Eine Alarmfunktion muss übergeben werden.");
+        }
+
+        const lowerThreshold = limit * 0.95;
+        const upperThreshold = limit * 1.05;
+        let armed = true;
+
+        return {
+            currency,
+            limit,
+            lowerThreshold,
+            upperThreshold,
+
+            check(currentPrice) {
+                const price = Number(currentPrice);
+                if (!Number.isFinite(price) || price <= 0) return false;
+
+                const insideWarningRange =
+                    price >= lowerThreshold && price <= upperThreshold;
+
+                if (!insideWarningRange) {
+                    armed = true;
+                    return false;
+                }
+
+                if (armed) {
+                    armed = false;
+                    onAlarm({
+                        currency,
+                        limit,
+                        currentPrice: price,
+                        lowerThreshold,
+                        upperThreshold
+                    });
+                    return true;
+                }
+                return false;
+            },
+
+            reset() { armed = true; },
+            isArmed() { return armed; }
+        };
+    }
+
+    return { create };
+})();
+
+</script>
+<script>
 
 const AKTUALISIERUNG = 2 * 60 * 1000;
 
@@ -254,116 +292,98 @@ let letzterKurs = null;
 let letzteAktualisierung = null;
 let naechsteAktualisierung = Date.now() + AKTUALISIERUNG;
 
+
 /* =========================================
-   Wake Lock
+   Display wach halten
 ========================================= */
 
 let wakeLock = null;
 
 async function displayWachHalten() {
-    try {
-        if (!("wakeLock" in navigator)) return;
 
-        if (wakeLock && !wakeLock.released) return;
+    try {
+
+        if (!("wakeLock" in navigator)) {
+            console.log("Wake Lock wird von diesem Browser nicht unterstützt.");
+            return;
+        }
+
+        // Keine zweite Anforderung starten, wenn bereits eine Sperre besteht.
+        if (wakeLock && !wakeLock.released) {
+            return;
+        }
 
         wakeLock = await navigator.wakeLock.request("screen");
 
+        console.log("Display-Wachhalten aktiviert.");
+
+        // Referenz entfernen, wenn iOS die Sperre selbst freigibt.
         wakeLock.addEventListener("release", function() {
             wakeLock = null;
+            console.log("Display-Wachhalten freigegeben.");
         });
 
     } catch (fehler) {
-        console.log("Wake Lock:", fehler);
+
+        console.log(
+            "Wake Lock konnte nicht aktiviert werden:",
+            fehler
+        );
+
     }
+
 }
 
+
+/* =========================================
+   Wake Lock beim Verlassen freigeben
+   und bei Rückkehr erneut aktivieren
+========================================= */
+
 async function displayWachLockFreigeben() {
+
     if (wakeLock) {
         try {
             await wakeLock.release();
         } catch (fehler) {
-            console.log(fehler);
+            console.log("Wake Lock konnte nicht freigegeben werden:", fehler);
         }
+
         wakeLock = null;
     }
+
 }
 
 document.addEventListener("visibilitychange", function() {
+
     if (document.visibilityState === "visible") {
+
         displayWachHalten();
+
     } else {
+
         displayWachLockFreigeben();
+
     }
+
 });
 
-window.addEventListener("pagehide", displayWachLockFreigeben);
+// Zusätzliche Freigabe beim Verlassen bzw. Schließen der Seite.
+window.addEventListener("pagehide", function() {
+    displayWachLockFreigeben();
+});
+
 
 /* =========================================
-   Limit-Alarm – Alarmkern
-========================================= */
-
-const BitcoinLimitAlarm = {
-
-    create: function(settings, onAlarm) {
-
-        const currency = settings.currency;
-        const limit = Number(settings.limit);
-
-        if (!["EUR", "USD"].includes(currency) ||
-            !Number.isFinite(limit) || limit <= 0) {
-            throw new Error("Ungültige Alarmeinstellungen.");
-        }
-
-        const untereGrenze = limit * 0.95;
-        const obereGrenze = limit * 1.05;
-
-        let scharf = true;
-
-        return {
-
-            check: function(preis) {
-
-                preis = Number(preis);
-
-                if (!Number.isFinite(preis) || preis <= 0) {
-                    return false;
-                }
-
-                const imWarnbereich =
-                    preis >= untereGrenze &&
-                    preis <= obereGrenze;
-
-                if (!imWarnbereich) {
-                    scharf = true;
-                    return false;
-                }
-
-                if (scharf) {
-                    scharf = false;
-
-                    onAlarm({
-                        currency: currency,
-                        limit: limit,
-                        currentPrice: preis
-                    });
-
-                    return true;
-                }
-
-                return false;
-            }
-        };
-    }
-};
-
-/* =========================================
-   Alarmbedienung und Bewegungserkennung
+   Limit-Alarm
 ========================================= */
 
 let limitAlarm = null;
 let alarmAudioContext = null;
+let alarmOscillator = null;
+let alarmGain = null;
 let alarmInterval = null;
-let alarmLaeuft = false;
+let motionErkannt = false;
 
 const alarmPanel = document.getElementById("alarmPanel");
 const alarmCurrency = document.getElementById("alarmCurrency");
@@ -372,38 +392,28 @@ const alarmStatus = document.getElementById("alarmStatus");
 const alarmWarning = document.getElementById("alarmWarning");
 
 async function bewegungserkennungFreigeben() {
-
     try {
-
         if (typeof DeviceMotionEvent !== "undefined" &&
             typeof DeviceMotionEvent.requestPermission === "function") {
-
-            const erlaubnis =
-                await DeviceMotionEvent.requestPermission();
-
+            const erlaubnis = await DeviceMotionEvent.requestPermission();
             if (erlaubnis !== "granted") {
                 alarmStatus.textContent =
-                    "Keine Sensorfreigabe. Alarmton muss manuell beendet werden.";
+                    "Bewegungserkennung nicht erlaubt. Der Alarmton muss dann manuell beendet werden.";
                 return false;
             }
         }
 
         window.addEventListener("devicemotion", handyBewegt);
         return true;
-
     } catch (fehler) {
-
-        console.log("Bewegungserkennung:", fehler);
-
+        console.log("Bewegungserkennung nicht verfügbar:", fehler);
         alarmStatus.textContent =
-            "Bewegungserkennung nicht verfügbar.";
-
+            "Bewegungserkennung nicht verfügbar. Der Alarmton muss dann manuell beendet werden.";
         return false;
     }
 }
 
 function handyBewegt(event) {
-
     if (!alarmLaeuft) return;
 
     const a = event.accelerationIncludingGravity;
@@ -412,85 +422,59 @@ function handyBewegt(event) {
     const x = Number(a.x) || 0;
     const y = Number(a.y) || 0;
     const z = Number(a.z) || 0;
+    const staerke = Math.sqrt(x * x + y * y + z * z);
 
-    const staerke = Math.sqrt(x*x + y*y + z*z);
-
+    // In Ruhe liegt die Beschleunigung ungefähr bei 9,8 m/s².
+    // Eine deutliche Abweichung davon wird als Bewegung gewertet.
     if (Math.abs(staerke - 9.81) > 1.5) {
-
         alarmTonStoppen();
-
-        alarmStatus.textContent =
-            "Bewegung erkannt – Alarmton beendet.";
+        alarmStatus.textContent = "Bewegung erkannt – Alarmton beendet.";
     }
 }
 
+let alarmLaeuft = false;
+
 async function alarmTonStarten() {
-
     try {
+        const AudioContextKlasse = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextKlasse) return;
 
-        const AC =
-            window.AudioContext || window.webkitAudioContext;
-
-        if (!AC) return;
-
-        if (!alarmAudioContext) {
-            alarmAudioContext = new AC();
-        }
-
+        if (!alarmAudioContext) alarmAudioContext = new AudioContextKlasse();
         if (alarmAudioContext.state === "suspended") {
             await alarmAudioContext.resume();
         }
 
         alarmLaeuft = true;
+    letzteBewegungswerte = null;
 
         function tonImpuls() {
-
             if (!alarmLaeuft) return;
 
-            const oscillator =
-                alarmAudioContext.createOscillator();
-
-            const gain =
-                alarmAudioContext.createGain();
+            const oscillator = alarmAudioContext.createOscillator();
+            const gain = alarmAudioContext.createGain();
 
             oscillator.type = "sine";
             oscillator.frequency.value = 880;
-
-            gain.gain.setValueAtTime(
-                0.001, alarmAudioContext.currentTime
-            );
-
-            gain.gain.linearRampToValueAtTime(
-                0.22, alarmAudioContext.currentTime + 0.04
-            );
-
-            gain.gain.setValueAtTime(
-                0.22, alarmAudioContext.currentTime + 0.28
-            );
-
-            gain.gain.linearRampToValueAtTime(
-                0.001, alarmAudioContext.currentTime + 0.36
-            );
+            gain.gain.setValueAtTime(0.001, alarmAudioContext.currentTime);
+            gain.gain.linearRampToValueAtTime(0.22, alarmAudioContext.currentTime + 0.04);
+            gain.gain.setValueAtTime(0.22, alarmAudioContext.currentTime + 0.28);
+            gain.gain.linearRampToValueAtTime(0.001, alarmAudioContext.currentTime + 0.36);
 
             oscillator.connect(gain);
             gain.connect(alarmAudioContext.destination);
-
             oscillator.start();
             oscillator.stop(alarmAudioContext.currentTime + 0.38);
         }
 
         tonImpuls();
         alarmInterval = setInterval(tonImpuls, 700);
-
     } catch (fehler) {
-        console.log("Alarmton:", fehler);
+        console.log("Alarmton konnte nicht gestartet werden:", fehler);
     }
 }
 
 function alarmTonStoppen() {
-
     alarmLaeuft = false;
-
     if (alarmInterval !== null) {
         clearInterval(alarmInterval);
         alarmInterval = null;
@@ -498,78 +482,63 @@ function alarmTonStoppen() {
 }
 
 function alarmAusloesen(event) {
-
     alarmWarning.textContent =
         "LIMITWARNUNG: Bitcoin nähert sich Ihrem Limit (" +
         event.currency + " " +
-        event.limit.toLocaleString("de-DE") +
-        "). Aktueller Kurs: " +
+        event.limit.toLocaleString("de-DE", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        }) + "). Aktueller Kurs: " +
         event.currentPrice.toLocaleString("de-DE", {
             minimumFractionDigits: 2,
             maximumFractionDigits: 2
         }) + " " + event.currency;
 
     alarmWarning.hidden = false;
-
-    alarmStatus.textContent =
-        "Limitwarnung aktiv – bewegen Sie das Handy zum Beenden des Tons.";
-
+    alarmStatus.textContent = "Limitwarnung aktiv – bewegen Sie das Handy zum Beenden des Tons.";
     alarmTonStarten();
 }
 
-/* =========================================
-   Ja / Nein
-========================================= */
+document.getElementById("alarmYes").addEventListener("click", async function() {
+    const limit = Number(alarmLimit.value);
 
-document.getElementById("alarmYes").addEventListener(
-    "click", async function() {
+    if (!Number.isFinite(limit) || limit <= 0) {
+        alarmStatus.textContent = "Bitte zuerst einen gültigen Limitkurs eingeben.";
+        return;
+    }
 
-        const limit = Number(alarmLimit.value);
-
-        if (!Number.isFinite(limit) || limit <= 0) {
-            alarmStatus.textContent =
-                "Bitte einen gültigen Limitkurs eingeben.";
-            return;
-        }
-
+    // Audio und Bewegungserkennung innerhalb des Nutzer-Klicks freigeben.
+    if (window.AudioContext || window.webkitAudioContext) {
         try {
-
-            const AC =
-                window.AudioContext || window.webkitAudioContext;
-
-            if (AC) {
-                if (!alarmAudioContext) {
-                    alarmAudioContext = new AC();
-                }
-
-                await alarmAudioContext.resume();
-            }
-
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!alarmAudioContext) alarmAudioContext = new AC();
+            await alarmAudioContext.resume();
         } catch (fehler) {
-            console.log("Audiofreigabe:", fehler);
+            console.log("Audiofreigabe nicht möglich:", fehler);
         }
-
-        await bewegungserkennungFreigeben();
-
-        limitAlarm = BitcoinLimitAlarm.create({
-            currency: alarmCurrency.value,
-            limit: limit
-        }, alarmAusloesen);
-
-        alarmStatus.textContent = "Limit-Alarm aktiviert.";
-
-        alarmPanel.hidden = true;
     }
-);
 
-document.getElementById("alarmNo").addEventListener(
-    "click", function() {
+    await bewegungserkennungFreigeben();
 
-        limitAlarm = null;
-        alarmTonStoppen();
-        alarmPanel.hidden = true;
-    }
-);
+    limitAlarm = BitcoinLimitAlarm.create({
+        currency: alarmCurrency.value,
+        limit: limit
+    }, alarmAusloesen);
+
+    alarmStatus.textContent = "Limit-Alarm aktiviert.";
+    alarmPanel.hidden = true;
+});
+
+document.getElementById("alarmNo").addEventListener("click", function() {
+    limitAlarm = null;
+    alarmTonStoppen();
+    alarmPanel.hidden = true;
+});
+
+
+/* =========================================
+   Bitcoin-Kurs laden
+========================================= */
 
 /* =========================================
    Bitcoin-Kurs laden
@@ -586,7 +555,11 @@ async function bitcoinKursLaden() {
         );
 
         if (!antwort.ok) {
-            throw new Error("Kurs konnte nicht geladen werden");
+
+            throw new Error(
+                "Kurs konnte nicht geladen werden"
+            );
+
         }
 
         const daten = await antwort.json();
@@ -594,57 +567,95 @@ async function bitcoinKursLaden() {
         const usd = daten.bitcoin.usd;
         const eur = daten.bitcoin.eur;
 
-        letzterKurs = { usd: usd, eur: eur };
+
+        /* Kurs speichern */
+
+        letzterKurs = {
+            usd: usd,
+            eur: eur
+        };
+
 
         letzteAktualisierung = new Date();
+
+        if (limitAlarm) {
+            limitAlarm.check(alarmCurrency.value === "EUR" ? eur : usd);
+        }
+
         naechsteAktualisierung =
             Date.now() + AKTUALISIERUNG;
 
+
+        /* Dollar */
+
         document.getElementById("usd").textContent =
             usd.toLocaleString("de-DE", {
+
                 minimumFractionDigits: 2,
                 maximumFractionDigits: 2
+
             }) + " $";
+
+
+        /* Euro */
 
         document.getElementById("eur").textContent =
             eur.toLocaleString("de-DE", {
+
                 minimumFractionDigits: 2,
                 maximumFractionDigits: 2
+
             }) + " €";
+
+
+        /* Status */
 
         status.className = "info";
 
-        status.textContent =
+        status.innerHTML =
             "Aktualisiert: " +
             letzteAktualisierung.toLocaleTimeString("de-DE");
 
-        if (limitAlarm) {
 
-            const alarmPreis =
-                alarmCurrency.value === "EUR" ? eur : usd;
+        console.log(
+            "Bitcoin-Kurs aktualisiert:",
+            letzteAktualisierung.toLocaleTimeString("de-DE")
+        );
 
-            limitAlarm.check(alarmPreis);
-        }
+    }
 
-    } catch (fehler) {
+
+    catch (fehler) {
 
         console.error(fehler);
 
-        status.className = "info error";
+
+        /* Letzten erfolgreichen Kurs behalten */
 
         if (letzterKurs !== null) {
 
-            status.textContent =
-                "Verbindung momentan nicht verfügbar – letzter Kurs: " +
+            status.className = "info error";
+
+            status.innerHTML =
+                "Verbindung momentan nicht verfügbar<br>" +
+                "Letzter Kurs: " +
                 letzteAktualisierung.toLocaleTimeString("de-DE");
 
-        } else {
+        }
+
+        else {
+
+            status.className = "info error";
 
             status.textContent =
                 "Bitcoin-Kurs konnte nicht geladen werden";
+
         }
+
     }
+
 }
+
 
 /* =========================================
    Countdown
@@ -652,32 +663,59 @@ async function bitcoinKursLaden() {
 
 function countdownAktualisieren() {
 
-    const verbleibend = Math.max(
-        0, naechsteAktualisierung - Date.now()
-    );
+    const verbleibend =
+        Math.max(
+            0,
+            naechsteAktualisierung - Date.now()
+        );
 
-    const sekunden = Math.ceil(verbleibend / 1000);
-    const minuten = Math.floor(sekunden / 60);
-    const restSekunden = sekunden % 60;
+    const sekunden =
+        Math.ceil(verbleibend / 1000);
+
+    const minuten =
+        Math.floor(sekunden / 60);
+
+    const restSekunden =
+        sekunden % 60;
 
     const anzeige =
-        String(minuten).padStart(2, "0") + ":" +
+        String(minuten).padStart(2, "0") +
+        ":" +
         String(restSekunden).padStart(2, "0");
 
     document.getElementById("countdown").textContent =
-        "Nächste Aktualisierung: " + anzeige;
+        "Nächste Aktualisierung: " + anzeige + " min.";
+
 }
 
+
 /* =========================================
-   Programmstart
+   Start
 ========================================= */
 
 displayWachHalten();
+
 bitcoinKursLaden();
+
 countdownAktualisieren();
 
-setInterval(countdownAktualisieren, 1000);
-setInterval(bitcoinKursLaden, AKTUALISIERUNG);
+
+/* Countdown jede Sekunde */
+
+setInterval(function() {
+
+    countdownAktualisieren();
+
+}, 1000);
+
+
+/* Bitcoin-Kurs alle 2 Minuten */
+
+setInterval(function() {
+
+    bitcoinKursLaden();
+
+}, AKTUALISIERUNG);
 
 </script>
 
