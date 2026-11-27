@@ -391,44 +391,100 @@ const alarmLimit = document.getElementById("alarmLimit");
 const alarmStatus = document.getElementById("alarmStatus");
 const alarmWarning = document.getElementById("alarmWarning");
 
+let letzteBewegungswerte = null;
+let bewegungszaehler = 0;
+
 async function bewegungserkennungFreigeben() {
     try {
-        if (typeof DeviceMotionEvent !== "undefined" &&
-            typeof DeviceMotionEvent.requestPermission === "function") {
+        if (typeof DeviceMotionEvent === "undefined") {
+            alarmStatus.textContent =
+                "Dieses Gerät stellt keine Bewegungssensoren bereit.";
+            return false;
+        }
+
+        if (typeof DeviceMotionEvent.requestPermission === "function") {
             const erlaubnis = await DeviceMotionEvent.requestPermission();
             if (erlaubnis !== "granted") {
                 alarmStatus.textContent =
-                    "Bewegungserkennung nicht erlaubt. Der Alarmton muss dann manuell beendet werden.";
+                    "Bewegungserkennung wurde nicht freigegeben.";
                 return false;
             }
         }
 
-        window.addEventListener("devicemotion", handyBewegt);
+        window.removeEventListener("devicemotion", handyBewegt);
+        window.addEventListener("devicemotion", handyBewegt, { passive: true });
+        letzteBewegungswerte = null;
         return true;
     } catch (fehler) {
         console.log("Bewegungserkennung nicht verfügbar:", fehler);
         alarmStatus.textContent =
-            "Bewegungserkennung nicht verfügbar. Der Alarmton muss dann manuell beendet werden.";
+            "Bewegungserkennung nicht verfügbar. Bitte Sensorfreigabe prüfen.";
         return false;
     }
 }
 
 function handyBewegt(event) {
-    if (!alarmLaeuft) return;
+    if (!alarmLaeuft) {
+        letzteBewegungswerte = null;
+        return;
+    }
 
-    const a = event.accelerationIncludingGravity;
-    if (!a) return;
+    const a = event.acceleration;
+    const g = event.accelerationIncludingGravity;
+    const r = event.rotationRate;
 
-    const x = Number(a.x) || 0;
-    const y = Number(a.y) || 0;
-    const z = Number(a.z) || 0;
-    const staerke = Math.sqrt(x * x + y * y + z * z);
+    let bewegung = false;
 
-    // In Ruhe liegt die Beschleunigung ungefähr bei 9,8 m/s².
-    // Eine deutliche Abweichung davon wird als Bewegung gewertet.
-    if (Math.abs(staerke - 9.81) > 1.5) {
+    // Bevorzugt die lineare Beschleunigung ohne Erdschwerkraft.
+    if (a && a.x !== null && a.y !== null && a.z !== null) {
+        const x = Number(a.x) || 0;
+        const y = Number(a.y) || 0;
+        const z = Number(a.z) || 0;
+        const staerke = Math.sqrt(x*x + y*y + z*z);
+        if (staerke > 1.15) bewegung = true;
+    }
+
+    // Drehung/Kippen erkennen, auch wenn das Handy langsam angehoben wird.
+    if (r) {
+        const alpha = Math.abs(Number(r.alpha) || 0);
+        const beta = Math.abs(Number(r.beta) || 0);
+        const gamma = Math.abs(Number(r.gamma) || 0);
+        if (Math.max(alpha, beta, gamma) > 18) bewegung = true;
+    }
+
+    // Fallback: Änderung des Gravitationsvektors erkennen.
+    if (!bewegung && g &&
+        g.x !== null && g.y !== null && g.z !== null) {
+
+        const aktuell = {
+            x: Number(g.x) || 0,
+            y: Number(g.y) || 0,
+            z: Number(g.z) || 0
+        };
+
+        if (letzteBewegungswerte) {
+            const dx = aktuell.x - letzteBewegungswerte.x;
+            const dy = aktuell.y - letzteBewegungswerte.y;
+            const dz = aktuell.z - letzteBewegungswerte.z;
+            const aenderung = Math.sqrt(dx*dx + dy*dy + dz*dz);
+            if (aenderung > 1.0) bewegung = true;
+        }
+
+        letzteBewegungswerte = aktuell;
+    }
+
+    if (bewegung) {
+        bewegungszaehler++;
+    } else {
+        bewegungszaehler = 0;
+    }
+
+    // Zwei aufeinanderfolgende Messungen vermeiden zufällige Sensor-Spitzen.
+    if (bewegungszaehler >= 2) {
         alarmTonStoppen();
-        alarmStatus.textContent = "Bewegung erkannt – Alarmton beendet.";
+        bewegungszaehler = 0;
+        alarmStatus.textContent =
+            "Bewegung erkannt – Alarmton beendet.";
     }
 }
 
@@ -445,7 +501,8 @@ async function alarmTonStarten() {
         }
 
         alarmLaeuft = true;
-    letzteBewegungswerte = null;
+        letzteBewegungswerte = null;
+        bewegungszaehler = 0;
 
         function tonImpuls() {
             if (!alarmLaeuft) return;
