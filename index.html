@@ -537,6 +537,18 @@ function alarmTonStoppen() {
         alarmInterval = null;
     }
 }
+// PC: Alarmton durch Mausbewegung oder Tastendruck beenden
+document.addEventListener("mousemove", function () {
+    if (alarmLaeuft) {
+        alarmTonStoppen();
+    }
+}, { passive: true });
+
+document.addEventListener("keydown", function () {
+    if (alarmLaeuft) {
+        alarmTonStoppen();
+    }
+});
 
 function alarmAusloesen(event) {
     alarmWarning.textContent =
