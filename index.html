@@ -96,7 +96,8 @@
     .alarm-buttons button { min-width:90px; padding:10px 20px; border:0; border-radius:6px; font-size:16px; font-weight:bold; }
     #alarmYes { background:#218838; color:white; }
     #alarmNo { background:#555; color:white; }
-    .usd-area {
+    .usd-area,
+    .eur-area {
         position: relative;
         width: 100%;
     }
@@ -167,12 +168,14 @@
         <div id="alarmWarning" class="alarm-warning" role="alert" hidden></div>
     </div>
 
-    <div class="currency eur-label">
-        EURO
-    </div>
+    <div class="eur-area">
+        <div class="currency eur-label">
+            EURO
+        </div>
 
-    <div class="price eur-price" id="eur">
-        Wird geladen...
+        <div class="price eur-price" id="eur">
+            Wird geladen...
+        </div>
     </div>
 
     <div class="info">
@@ -563,8 +566,17 @@ function alarmAusloesen(event) {
             maximumFractionDigits: 2
         }) + " " + event.currency;
 
+    // EUR-Limit: Warnung über dem USD-Bereich anzeigen.
+    // USD-Limit: Warnung über dem EUR-Bereich anzeigen.
+    const alarmZielbereich = event.currency === "USD"
+        ? document.querySelector(".eur-area")
+        : document.querySelector(".usd-area");
+
+    alarmZielbereich.appendChild(alarmWarning);
     alarmWarning.hidden = false;
-    alarmStatus.textContent = "Limitwarnung aktiv – bewegen Sie das Handy zum Beenden des Tons.";
+
+    alarmStatus.textContent =
+        "Limitwarnung aktiv – Bewegung, Maus oder Tastendruck beendet den Alarmton.";
     alarmTonStarten();
 }
 
@@ -604,10 +616,6 @@ document.getElementById("alarmNo").addEventListener("click", function() {
     alarmPanel.hidden = true;
 });
 
-
-/* =========================================
-   Bitcoin-Kurs laden
-========================================= */
 
 /* =========================================
    Bitcoin-Kurs laden
