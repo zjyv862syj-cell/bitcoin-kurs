@@ -540,18 +540,20 @@ function alarmTonStoppen() {
         alarmInterval = null;
     }
 }
-// PC: Alarmton durch Mausbewegung oder Tastendruck beenden
-document.addEventListener("mousemove", function () {
+// Alarmton durch Bildschirmberührung, Mausbewegung oder Tastendruck beenden
+function alarmDurchEingabeBeenden() {
     if (alarmLaeuft) {
         alarmTonStoppen();
+        alarmStatus.textContent = "Alarmton durch Berührung beendet.";
     }
-}, { passive: true });
+}
 
-document.addEventListener("keydown", function () {
-    if (alarmLaeuft) {
-        alarmTonStoppen();
-    }
-});
+document.addEventListener("pointerdown", alarmDurchEingabeBeenden, { passive: true });
+// Rückfall für ältere mobile Browser ohne Pointer-Events.
+document.addEventListener("touchstart", alarmDurchEingabeBeenden, { passive: true });
+
+document.addEventListener("mousemove", alarmDurchEingabeBeenden, { passive: true });
+document.addEventListener("keydown", alarmDurchEingabeBeenden);
 
 function alarmAusloesen(event) {
     alarmWarning.textContent =
