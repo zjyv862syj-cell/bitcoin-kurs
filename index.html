@@ -173,7 +173,7 @@
     </div>
 
     <div class="eur-area">
-        <div class="currency eur-label">
+        <div class="currency eur-label" id="secondCurrencyLabel">
             EURO
         </div>
 
@@ -202,6 +202,9 @@
                 <select id="alarmCurrency">
                     <option value="EUR">EUR</option>
                     <option value="USD">USD</option>
+                    <option value="GBP">GBP</option>
+                    <option value="CHF">CHF</option>
+                    <option value="JPY">JPY</option>
                 </select>
             </label>
 
@@ -236,8 +239,8 @@ window.BitcoinLimitAlarm = (() => {
         const currency = String(settings.currency || "").toUpperCase();
         const limit = Number(settings.limit);
 
-        if (!["EUR", "USD"].includes(currency)) {
-            throw new Error("Währung muss EUR oder USD sein.");
+        if (!["EUR", "USD", "GBP", "CHF", "JPY"].includes(currency)) {
+            throw new Error("Nicht unterstützte Währung.");
         }
         if (!Number.isFinite(limit) || limit <= 0) {
             throw new Error("Bitte einen gültigen Limitwert größer 0 eingeben.");
@@ -627,118 +630,117 @@ document.getElementById("alarmNo").addEventListener("click", function() {
    Bitcoin-Kurs laden
 ========================================= */
 
-async function bitcoinKursLaden() {
+const WAEHRUNGSZEICHEN = {
+    USD: "$",
+    EUR: "€",
+    GBP: "£",
+    CHF: "CHF",
+    JPY: "¥"
+};
 
+let angezeigteWaehrung = "EUR";
+let kursAnfrageNummer = 0;
+
+function zweiteWaehrungAnzeigen(waehrung) {
+    const kurs = letzterKurs && letzterKurs[waehrung.toLowerCase()];
+    if (!Number.isFinite(kurs)) return;
+
+    angezeigteWaehrung = waehrung;
+    document.getElementById("secondCurrencyLabel").textContent =
+        waehrung === "EUR" ? "EURO" : waehrung;
+    document.getElementById("eur").textContent =
+        kurs.toLocaleString("de-DE", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        }) + " " + WAEHRUNGSZEICHEN[waehrung];
+}
+
+async function bitcoinKursLaden() {
     const status = document.getElementById("status");
+    const ausgewaehlteWaehrung = alarmCurrency.value;
+    const angeforderteWaehrungen = ["usd", "eur"];
+
+    // Fremdwährungen werden erst bei ihrer Auswahl angefordert.
+    if (!["USD", "EUR"].includes(ausgewaehlteWaehrung)) {
+        angeforderteWaehrungen.push(ausgewaehlteWaehrung.toLowerCase());
+    }
+
+    const dieseAnfrage = ++kursAnfrageNummer;
 
     try {
-
         const antwort = await fetch(
-            "https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd,eur"
+            "https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=" +
+            angeforderteWaehrungen.join(",")
         );
 
         if (!antwort.ok) {
-
-            throw new Error(
-                "Kurs konnte nicht geladen werden"
-            );
-
+            throw new Error("Kursabfrage fehlgeschlagen (HTTP " + antwort.status + ")");
         }
 
         const daten = await antwort.json();
+        if (dieseAnfrage !== kursAnfrageNummer) return;
 
-        const usd = daten.bitcoin.usd;
-        const eur = daten.bitcoin.eur;
-
-
-        /* Kurs speichern */
-
-        letzterKurs = {
-            usd: usd,
-            eur: eur
-        };
-
-
-        letzteAktualisierung = new Date();
-
-        if (limitAlarm) {
-            limitAlarm.check(alarmCurrency.value === "EUR" ? eur : usd);
+        const neueKurse = daten.bitcoin;
+        if (!neueKurse || !Number.isFinite(neueKurse.usd) ||
+            !Number.isFinite(neueKurse.eur)) {
+            throw new Error("Die Kursdaten sind unvollständig.");
         }
 
-        naechsteAktualisierung =
-            Date.now() + AKTUALISIERUNG;
-
-
-        /* Dollar */
+        letzterKurs = Object.assign({}, letzterKurs || {}, neueKurse);
+        letzteAktualisierung = new Date();
+        naechsteAktualisierung = Date.now() + AKTUALISIERUNG;
 
         document.getElementById("usd").textContent =
-            usd.toLocaleString("de-DE", {
-
+            letzterKurs.usd.toLocaleString("de-DE", {
                 minimumFractionDigits: 2,
                 maximumFractionDigits: 2
-
             }) + " $";
 
+        const aktuelleAuswahl = alarmCurrency.value;
+        const ausgewaehlterKurs = letzterKurs[aktuelleAuswahl.toLowerCase()];
+        if (Number.isFinite(ausgewaehlterKurs)) {
+            zweiteWaehrungAnzeigen(aktuelleAuswahl);
+        } else {
+            // Die bisherige Anzeige bleibt erhalten, bis der neue Kurs vorliegt.
+            zweiteWaehrungAnzeigen(angezeigteWaehrung);
+        }
 
-        /* Euro */
-
-        document.getElementById("eur").textContent =
-            eur.toLocaleString("de-DE", {
-
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2
-
-            }) + " €";
-
-
-        /* Status */
+        if (limitAlarm) {
+            const alarmKurs = letzterKurs[alarmCurrency.value.toLowerCase()];
+            if (Number.isFinite(alarmKurs)) limitAlarm.check(alarmKurs);
+        }
 
         status.className = "info";
-
-        status.innerHTML =
-            "Aktualisiert: " +
-            letzteAktualisierung.toLocaleTimeString("de-DE");
-
+        status.textContent =
+            "Aktualisiert: " + letzteAktualisierung.toLocaleTimeString("de-DE");
 
         console.log(
-            "Bitcoin-Kurs aktualisiert:",
+            "Bitcoin-Kurse aktualisiert:",
+            angeforderteWaehrungen.join(", "),
             letzteAktualisierung.toLocaleTimeString("de-DE")
         );
 
-    }
-
-
-    catch (fehler) {
-
+    } catch (fehler) {
         console.error(fehler);
-
-
-        /* Letzten erfolgreichen Kurs behalten */
+        if (dieseAnfrage !== kursAnfrageNummer) return;
 
         if (letzterKurs !== null) {
-
             status.className = "info error";
-
             status.innerHTML =
                 "Verbindung momentan nicht verfügbar<br>" +
                 "Letzter Kurs: " +
                 letzteAktualisierung.toLocaleTimeString("de-DE");
-
-        }
-
-        else {
-
+        } else {
             status.className = "info error";
-
-            status.textContent =
-                "Bitcoin-Kurs konnte nicht geladen werden";
-
+            status.textContent = "Bitcoin-Kurs konnte nicht geladen werden";
         }
-
     }
-
 }
 
+// Erst bei Auswahl wird die zusätzliche Währung nachgeladen.
+alarmCurrency.addEventListener("change", function() {
+    bitcoinKursLaden();
+});
 
 /* =========================================
    Countdown
