@@ -202,9 +202,6 @@
                 <select id="alarmCurrency">
                     <option value="EUR">EUR</option>
                     <option value="USD">USD</option>
-                    <option value="GBP">GBP</option>
-                    <option value="CHF">CHF</option>
-                    <option value="JPY">JPY</option>
                 </select>
             </label>
 
@@ -401,29 +398,6 @@ const alarmLimit = document.getElementById("alarmLimit");
 const alarmStatus = document.getElementById("alarmStatus");
 const alarmWarning = document.getElementById("alarmWarning");
 
-// Bei einer anderen Währung wird der bisherige Euro-Bereich umgestellt.
-// Die Anzeige aktualisiert sich beim nächsten Kursabruf; der Limit-Alarm
-// verwendet dieselbe Auswahl.
-alarmCurrency.addEventListener("change", function() {
-    if (letzterKurs) {
-        const code = alarmCurrency.value === "USD" ? "EUR" : alarmCurrency.value;
-        const symbole = { EUR: "€", USD: "$", GBP: "£", CHF: "CHF", JPY: "¥" };
-        const namen = {
-            EUR: "EURO",
-            USD: "US-DOLLAR",
-            GBP: "BRITISCHES PFUND",
-            CHF: "SCHWEIZER FRANKEN",
-            JPY: "JAPANISCHER YEN"
-        };
-        document.querySelector(".eur-label").textContent = namen[code];
-        document.getElementById("eur").textContent =
-            letzterKurs[code].toLocaleString("de-DE", {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2
-            }) + " " + symbole[code];
-    }
-});
-
 let letzteBewegungswerte = null;
 let bewegungszaehler = 0;
 
@@ -600,8 +574,6 @@ function alarmAusloesen(event) {
 
     // EUR-Limit: Warnung über dem USD-Bereich anzeigen.
     // USD-Limit: Warnung über dem EUR-Bereich anzeigen.
-    // USD-Warnung deckt den ausgewählten Kursbereich ab.
-    // EUR, GBP, CHF und JPY: Warnung über dem USD-Bereich.
     const alarmZielbereich = event.currency === "USD"
         ? document.querySelector(".eur-area")
         : document.querySelector(".usd-area");
@@ -662,7 +634,7 @@ async function bitcoinKursLaden() {
     try {
 
         const antwort = await fetch(
-            "https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd,eur,gbp,chf,jpy"
+            "https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd,eur"
         );
 
         if (!antwort.ok) {
@@ -677,27 +649,20 @@ async function bitcoinKursLaden() {
 
         const usd = daten.bitcoin.usd;
         const eur = daten.bitcoin.eur;
-        const gbp = daten.bitcoin.gbp;
-        const chf = daten.bitcoin.chf;
-        const jpy = daten.bitcoin.jpy;
 
 
-        /* Kurse speichern */
+        /* Kurs speichern */
 
         letzterKurs = {
             usd: usd,
-            eur: eur,
-            gbp: gbp,
-            chf: chf,
-            jpy: jpy
+            eur: eur
         };
 
 
         letzteAktualisierung = new Date();
 
         if (limitAlarm) {
-            const alarmWaehrung = alarmCurrency.value;
-            limitAlarm.check(letzterKurs[alarmWaehrung]);
+            limitAlarm.check(alarmCurrency.value === "EUR" ? eur : usd);
         }
 
         naechsteAktualisierung =
@@ -715,37 +680,15 @@ async function bitcoinKursLaden() {
             }) + " $";
 
 
-        /* Ausgewählte Währung im bisherigen Euro-Bereich anzeigen */
-
-        const ausgewaehlteWaehrung = alarmCurrency.value;
-        // USD bleibt dauerhaft im eigenen Bereich sichtbar.
-        // Bei USD-Auswahl bleibt deshalb im zweiten Bereich weiterhin EUR stehen.
-        const angezeigteWaehrung =
-            ausgewaehlteWaehrung === "USD" ? "EUR" : ausgewaehlteWaehrung;
-        const waehrungsSymbole = {
-            EUR: "€",
-            USD: "$",
-            GBP: "£",
-            CHF: "CHF",
-            JPY: "¥"
-        };
-
-        const waehrungsNamen = {
-            EUR: "EURO",
-            USD: "US-DOLLAR",
-            GBP: "BRITISCHES PFUND",
-            CHF: "SCHWEIZER FRANKEN",
-            JPY: "JAPANISCHER YEN"
-        };
-
-        document.querySelector(".eur-label").textContent =
-            waehrungsNamen[angezeigteWaehrung];
+        /* Euro */
 
         document.getElementById("eur").textContent =
-            letzterKurs[angezeigteWaehrung].toLocaleString("de-DE", {
+            eur.toLocaleString("de-DE", {
+
                 minimumFractionDigits: 2,
                 maximumFractionDigits: 2
-            }) + " " + waehrungsSymbole[angezeigteWaehrung];
+
+            }) + " €";
 
 
         /* Status */
