@@ -396,6 +396,7 @@ let alarmAudioContext = null;
 let alarmOscillator = null;
 let alarmGain = null;
 let alarmInterval = null;
+let alarmAnzeigeTimer = null;
 let motionErkannt = false;
 
 const alarmPanel = document.getElementById("alarmPanel");
@@ -592,6 +593,19 @@ function alarmAusloesen(event) {
     alarmStatus.textContent =
         "Limitwarnung aktiv – Bewegung, Maus oder Tastendruck beendet den Alarmton.";
     alarmTonStarten();
+
+    // Warnanzeige und Alarmton nach 30 Sekunden automatisch zurücksetzen.
+    if (alarmAnzeigeTimer !== null) {
+        clearTimeout(alarmAnzeigeTimer);
+    }
+
+    alarmAnzeigeTimer = setTimeout(function() {
+        alarmTonStoppen();
+        alarmWarning.hidden = true;
+        alarmAnzeigeTimer = null;
+        alarmStatus.textContent =
+            "Alarmanzeige nach 30 Sekunden automatisch zurückgesetzt.";
+    }, 30000);
 }
 
 document.getElementById("alarmYes").addEventListener("click", async function() {
