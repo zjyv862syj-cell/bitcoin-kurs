@@ -134,7 +134,10 @@
     }
 
     @media (orientation: landscape) and (max-height: 600px) {
-        body { align-items: flex-start; }
+        body {
+            align-items: flex-start;
+            padding-top: 22px;
+        }
         .bitcoin-display {
             max-width: 900px;
             width: 96%;
@@ -555,12 +558,14 @@ function alarmDurchEingabeBeenden() {
     }
 }
 
-document.addEventListener("pointerdown", alarmDurchEingabeBeenden, { passive: true });
-// Rückfall für ältere mobile Browser ohne Pointer-Events.
-document.addEventListener("touchstart", alarmDurchEingabeBeenden, { passive: true });
+document.addEventListener("pointerdown", alarmDurchEingabeBeenden, { passive: true, capture: true });
+document.addEventListener("pointermove", alarmDurchEingabeBeenden, { passive: true, capture: true });
+document.addEventListener("touchstart", alarmDurchEingabeBeenden, { passive: true, capture: true });
 
-document.addEventListener("mousemove", alarmDurchEingabeBeenden, { passive: true });
-document.addEventListener("keydown", alarmDurchEingabeBeenden);
+// Maus-Ereignisse als zusätzliche Absicherung für Desktop-Browser.
+document.addEventListener("mousemove", alarmDurchEingabeBeenden, { passive: true, capture: true });
+document.addEventListener("keydown", alarmDurchEingabeBeenden, true);
+document.addEventListener("keyup", alarmDurchEingabeBeenden, true);
 
 function alarmAusloesen(event) {
     alarmWarning.textContent =
