@@ -201,6 +201,7 @@
             <label>Währung
                 <select id="alarmCurrency">
                     <option value="EUR">EUR</option>
+                    <option value="USD">USD</option>
                     <option value="GBP">GBP</option>
                     <option value="CHF">CHF</option>
                     <option value="JPY">JPY</option>
@@ -696,11 +697,16 @@ async function bitcoinKursLaden() {
             }) + " $";
 
         const aktuelleAuswahl = alarmCurrency.value;
-        const ausgewaehlterKurs = letzterKurs[aktuelleAuswahl.toLowerCase()];
-        if (Number.isFinite(ausgewaehlterKurs)) {
-            zweiteWaehrungAnzeigen(aktuelleAuswahl);
+        if (aktuelleAuswahl !== "USD") {
+            const ausgewaehlterKurs = letzterKurs[aktuelleAuswahl.toLowerCase()];
+            if (Number.isFinite(ausgewaehlterKurs)) {
+                zweiteWaehrungAnzeigen(aktuelleAuswahl);
+            } else {
+                // Die bisherige Anzeige bleibt erhalten, bis der neue Kurs vorliegt.
+                zweiteWaehrungAnzeigen(angezeigteWaehrung);
+            }
         } else {
-            // Die bisherige Anzeige bleibt erhalten, bis der neue Kurs vorliegt.
+            // USD ist bereits fest im oberen Feld; unten bleibt die Vergleichswährung.
             zweiteWaehrungAnzeigen(angezeigteWaehrung);
         }
 
